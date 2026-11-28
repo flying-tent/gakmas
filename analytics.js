@@ -5,7 +5,7 @@
 // - 手元で開いたとき(localhost・file:)と、ダミー表示(?demo)のときは送らない
 // - 計測していることは privacy.html(アクセス解析について)に書いている。送る内容を変えたらそちらも直す
 (() => {
-  const GA_ID = "";
+  const GA_ID = "G-KL8V1F0PLB";
   const local = location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const demo = new URLSearchParams(location.search).has("demo");
   const enabled = Boolean(GA_ID) && !local && !demo;
