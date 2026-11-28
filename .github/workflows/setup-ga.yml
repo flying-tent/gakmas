@@ -1,0 +1,32 @@
+name: GA4 の初期設定
+
+# GA4 のカスタムディメンション登録とデータ保持の設定を、Admin API でまとめて行う(scripts/setup-ga.mjs)
+# 何度実行しても同じ結果になる。イベントを足したときにもう一度実行する
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "お試し実行(変更せず、何をするかだけログに出す)"
+        type: boolean
+        default: true
+
+# 権限は必要なジョブにだけ渡す（最小権限）
+permissions: {}
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 20
+
+      - name: 設定する
+        run: node scripts/setup-ga.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
+        env:
+          GA_PROPERTY_ID: ${{ secrets.GA_PROPERTY_ID }}
+          GA_SA_KEY: ${{ secrets.GA_SA_KEY }}
