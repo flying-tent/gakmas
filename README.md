@@ -77,7 +77,8 @@ Google アナリティクス 4(GA4)でアクセスを計測し、毎週の数字
 
 1. GA4:[Google アナリティクス](https://analytics.google.com/)でプロパティを作り(タイムゾーンは日本)、ウェブのデータストリームにサイトの URL を登録する。測定ID を `analytics.js` の `GA_ID` に入れる
 2. カスタムディメンション:GA の「管理 → カスタム定義」で、イベントスコープのディメンションを次のパラメータ名で登録する:`setting`・`value`・`song_title`・`idol`・`video_type`・`period`・`layout`・`search_term`(未登録の表はレポートで「取れませんでした」と出るだけで、ほかは動く。登録した日より前の分は取れない)
-3. データ保持:「管理 → データの収集と修正 → データ保持」を14か月にしておく(週次レポートは直近2週しか使わないが、あとで振り返るとき用)
-4. サービスアカウント:[Google Cloud](https://console.cloud.google.com/) でプロジェクトを作り、「Google Analytics Data API」を有効にする。サービスアカウントを作って鍵(JSON)を発行し、そのメールアドレスを GA の「管理 → プロパティのアクセス管理」に「閲覧者」で追加する
-5. Gemini:[Google AI Studio](https://aistudio.google.com/) で API キーを作る(無料枠で足りる。無料枠では送った内容が Google の改善に使われるので、渡すのは集計した数字だけにしている)
-6. リポジトリの Secrets に `GA_PROPERTY_ID`(プロパティID の数字)・`GA_SA_KEY`(鍵の JSON をそのまま)・`GEMINI_API_KEY` を登録する。モデルを変えたいときは Variables に `GEMINI_MODEL`(省略時は `gemini-2.5-flash`)
+3. 広告に使わない設定:「管理 → アカウント設定」の「データ共有設定」をすべてオフにし、Google 広告などのサービスとはリンクしない(Google シグナル・広告のカスタマイズは `analytics.js` で切ってある)
+4. データ保持:「管理 → データの収集と修正 → データ保持」を14か月にしておく(週次レポートは直近2週しか使わないが、あとで振り返るとき用)
+5. サービスアカウント:[Google Cloud](https://console.cloud.google.com/) でプロジェクトを作り、「Google Analytics Data API」を有効にする。サービスアカウントを作って鍵(JSON)を発行し、そのメールアドレスを GA の「管理 → プロパティのアクセス管理」に「閲覧者」で追加する
+6. Gemini:[Google AI Studio](https://aistudio.google.com/) で API キーを作る(無料枠で足りる。無料枠では送った内容が Google の改善に使われるので、渡すのは集計した数字だけにしている)
+7. リポジトリの Secrets に `GA_PROPERTY_ID`(プロパティID の数字)・`GA_SA_KEY`(鍵の JSON をそのまま)・`GEMINI_API_KEY` を登録する。モデルを変えたいときは Variables に `GEMINI_MODEL`(省略時は `gemini-2.5-flash`)
