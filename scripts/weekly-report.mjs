@@ -38,11 +38,12 @@ export function periods(now = new Date()) {
 
 // ---------- GA4 Data API ----------
 const b64url = (s) => Buffer.from(s).toString("base64url");
-async function googleToken(key) {
+// サービスアカウントの鍵でアクセストークンを取る(scripts/setup-ga.mjs からも使う)
+export async function googleToken(key, scope = "https://www.googleapis.com/auth/analytics.readonly") {
   const now = Math.floor(Date.now() / 1000);
   const head = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claims = b64url(JSON.stringify({
-    iss: key.client_email, scope: "https://www.googleapis.com/auth/analytics.readonly",
+    iss: key.client_email, scope,
     aud: key.token_uri || "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600,
   }));
   const sig = createSign("RSA-SHA256").update(`${head}.${claims}`).sign(key.private_key).toString("base64url");
