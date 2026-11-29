@@ -1,6 +1,8 @@
 # gakmas
 学マスのもろもろの計算ツールです
 
+開発の進め方・ハマりどころ・決定の経緯は [docs/development-notes.md](docs/development-notes.md)、AI(GitHub Copilot)向けの指示は [.github/copilot-instructions.md](.github/copilot-instructions.md) にあります。
+
 ## MV再生回数(mv.html)
 
 初星学園チャンネルの楽曲MVと音源の再生回数を GitHub Actions(`.github/workflows/update.yml`)が毎時7分ごろに取得し、次のファイルに保存します。
