@@ -33,6 +33,8 @@ const KINDS = [
   { key: "mv", mvOnly: true, label: "MV", name: "MVのみ" },
   { key: "all", mvOnly: false, label: "全曲", name: "全曲" },
 ];
+// 統計が途中からしか取れていない曲。○日連続の表記をしない
+const NO_STREAK_TITLES = ["メタモルフォーゼ"];
 const STREAK_MAX_DAYS = 60; // 連続1位をさかのぼって数える上限
 
 async function readJson(url, fallback) {
@@ -126,7 +128,7 @@ function topLine(top, streak, date, kind) {
   if (c.type === "up") return pick([`1位は前日${top.prevRank}位から浮上した${t}でした🎉`, `前日${top.prevRank}位の${t}が1位に輝きました🎉`], date, kind, "top");
   if (c.type === "same") {
     const lines = [`1位は変わらず${t}でした💪`, `1位は前日に続いて${t}でした💪`];
-    if (streak >= 2) lines.push(`${t}が${streak}日連続の1位です💪`, `1位は${t}、これで${streak}日連続です💪`);
+    if (streak >= 2 && !NO_STREAK_TITLES.includes(top.title)) lines.push(`${t}が${streak}日連続の1位です💪`, `1位は${t}、これで${streak}日連続です💪`);
     return pick(lines, date, kind, "top");
   }
   return `1位は${t}でした👑`;
