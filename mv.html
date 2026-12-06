@@ -39,6 +39,7 @@
     --radio-on-bg: #43351F;
     --radio-ring: #8E8D93;
     --radio-dot: #F08A3E;
+    --success: #4cc38a;
   }
   * { box-sizing: border-box; }
   body {
@@ -295,7 +296,7 @@
   /* 共有ボタン:コピーできたら少しのあいだチェックマークに変える */
   .share-btn .icon-done, .share-btn.done .icon-share { display: none; }
   .share-btn.done .icon-done { display: block; }
-  .share-btn.done { color: var(--text-primary); }
+  .share-btn.done { color: var(--success); border-color: var(--success); }
   .search-close {
     display: inline-flex; align-items: center; justify-content: center; flex: none;
     width: 36px; height: 36px; padding: 0; border-radius: 50%; color: var(--text-secondary);
@@ -369,7 +370,7 @@
           <button type="button" class="search-close hidden" id="searchClose" aria-label="検索語を消す">×</button>
         </div>
         <button type="button" class="settings-btn" id="settingsBtn" aria-label="表示の切り替え" aria-expanded="false" aria-controls="settingsPanel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 5h17l-6.5 7.6V18l-4 2.2v-7.6z"/></svg></button>
-        <!-- 共有:いつも出しておく。押すと今のページのリンク(検索中は ?q= 付き)を共有(できない端末ではコピー) -->
+        <!-- 共有:いつも出しておく。押すと今のページのリンク(検索語・表示条件つき)を共有(できない端末ではコピー) -->
         <button type="button" class="settings-btn share-btn" id="shareBtn" aria-label="このページのリンクを共有"><svg class="icon-share" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.3-3.3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.3 3.3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><svg class="icon-done" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
       </div>
       <!-- フィルタボタンで開閉する設定(期間・表示・MVだけで集計) -->
@@ -1165,6 +1166,7 @@ document.querySelectorAll('.switches input[type="radio"]').forEach((r) => r.addE
   logEvent("change_setting", { setting: r.name, value: r.value });
   if (r.name === "unit") updateSearchPlaceholder();
   if (r.name === "view") renderKpis();
+  saveStateToUrl();
   renderConditions();
   renderBars();
 }));
@@ -1203,6 +1205,7 @@ $("mvOnly").addEventListener("change", (e) => {
   state.mvOnly = e.target.checked;
   saveMvOnly(state.mvOnly);
   logEvent("change_setting", { setting: "mvOnly", value: state.mvOnly ? "on" : "off" });
+  saveStateToUrl();
   renderConditions();
   regroup();
   renderKpis();
@@ -1214,37 +1217,55 @@ $("mvOnly").addEventListener("change", (e) => {
 function applySearch() {
   state.query = $("searchInput").value;
   if (state.query.trim()) logEvent("search", { search_term: state.query.trim().slice(0, 100) });
-  saveSearchToUrl();
+  saveStateToUrl();
   renderBars();
 }
-// 検索語を URL の ?q= に入れておく(そのままリンクを共有・ブックマークできる)
+// 検索語と表示条件を URL に入れておく(そのままリンクを共有・ブックマークできる)
+//   q=検索語・period=total(累計。今日なら付けない)・unit=idol(アイドル。曲なら付けない)・mv=1(MVだけで集計。オフなら付けない)
 // 履歴は増やさず今の URL を書き換えるだけ。?demo など他のパラメータはそのまま残す
-const SEARCH_PARAM = "q";
-function saveSearchToUrl() {
+const URL_KEYS = ["q", "period", "unit", "mv"];
+function saveStateToUrl() {
   try {
     // URLSearchParams で組み直すと ?demo が ?demo= になるので、他のパラメータは元の書き方のまま残す
     // キーの判定は読み込み側と同じ URLSearchParams で行う(%71 のようにエンコードされた q も外す)
     const keyOf = (p) => [...new URLSearchParams(p).keys()][0];
-    const rest = location.search.slice(1).split("&").filter((p) => p && keyOf(p) !== SEARCH_PARAM);
+    const rest = location.search.slice(1).split("&").filter((p) => p && !URL_KEYS.includes(keyOf(p)));
     const q = state.query.trim();
-    if (q) rest.push(SEARCH_PARAM + "=" + encodeURIComponent(q));
+    if (q) rest.push("q=" + encodeURIComponent(q));
+    if (state.view === "total") rest.push("period=total");
+    if (state.unit === "idol") rest.push("unit=idol");
+    if (state.mvOnly) rest.push("mv=1");
     const search = rest.length ? "?" + rest.join("&") : "";
     if (search !== location.search) history.replaceState(history.state, "", location.pathname + search + location.hash);
   } catch {}
 }
-// 開いたときに ?q= があれば、その言葉で検索した状態から始める(load() より前に呼ぶ)
-function loadSearchFromUrl() {
-  const q = (new URLSearchParams(location.search).get(SEARCH_PARAM) || "").trim();
-  if (!q) return;
-  $("searchInput").value = q;
-  updateSearchButtons();
-  state.query = q;
+// 開いたときに URL の検索語・表示条件があれば、その状態から始める(load() より前に呼ぶ)
+// mv は URL にあるときだけブラウザに覚えた設定より優先する(覚えた設定は書き換えない)
+function loadStateFromUrl() {
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("q") || "").trim();
+  if (q) {
+    $("searchInput").value = q;
+    updateSearchButtons();
+    state.query = q;
+  }
+  const radio = (name, value) => {
+    const r = document.querySelector(`.switches input[name="${name}"][value="${value}"]`);
+    if (r) { r.checked = true; state[name] = value; }
+  };
+  if (params.get("period") === "total") radio("view", "total");
+  if (params.get("unit") === "idol") radio("unit", "idol");
+  if (params.has("mv")) {
+    state.mvOnly = params.get("mv") === "1";
+    $("mvOnly").checked = state.mvOnly;
+  }
+  renderConditions();
 }
 // ×は検索欄に文字があるときだけ出す
 function updateSearchButtons() {
   $("searchClose").classList.toggle("hidden", !$("searchInput").value);
 }
-// 共有:今のページのリンクを共有シートで送る。共有シートがない端末(PCなど)ではクリップボードにコピーする
+// 共有:今のページのリンク(検索語・表示条件つき)を共有シートで送る。共有シートがない端末(PCなど)ではクリップボードにコピーする
 // 検索欄に文字があれば、先にその言葉で検索して ?q= 付きのリンクにする
 async function shareSearch() {
   if ($("searchInput").value !== state.query) applySearch();
@@ -1279,7 +1300,7 @@ function clearSearch(render = true) {
   updateSearchButtons();
   const was = state.query;
   state.query = "";
-  saveSearchToUrl();
+  saveStateToUrl();
   if (render && was) renderBars();
 }
 $("searchClose").addEventListener("click", () => { clearSearch(); $("searchInput").focus({ preventScroll: true }); });
@@ -1315,7 +1336,7 @@ WIDE.addEventListener("change", () => {
   withView(null, renderKpis);
   renderBars();
 });
-loadSearchFromUrl();
+loadStateFromUrl();
 load();
 </script>
 </body>
