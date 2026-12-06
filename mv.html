@@ -1254,8 +1254,10 @@ async function shareSearch() {
   const url = location.href;
   const data = { title: document.title, text: `学マス楽曲レポートで「${q}」を検索`, url };
   if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
-    try { await navigator.share(data); } catch {} // 共有シートを閉じただけのときも何もしない
-    return;
+    try { await navigator.share(data); return; } catch (e) {
+      if (e && e.name === "AbortError") return; // 共有シートを閉じただけのときは何もしない
+      // それ以外の失敗(DataError など)は、下のコピーに切り替える
+    }
   }
   try {
     await navigator.clipboard.writeText(url);
