@@ -1208,7 +1208,31 @@ $("mvOnly").addEventListener("change", (e) => {
 function applySearch() {
   state.query = $("searchInput").value;
   if (state.query.trim()) logEvent("search", { search_term: state.query.trim().slice(0, 100) });
+  saveSearchToUrl();
   renderBars();
+}
+// 検索語を URL の ?q= に入れておく(そのままリンクを共有・ブックマークできる)
+// 履歴は増やさず今の URL を書き換えるだけ。?demo など他のパラメータはそのまま残す
+const SEARCH_PARAM = "q";
+function saveSearchToUrl() {
+  try {
+    // URLSearchParams で組み直すと ?demo が ?demo= になるので、他のパラメータは元の書き方のまま残す
+    // キーの判定は読み込み側と同じ URLSearchParams で行う(%71 のようにエンコードされた q も外す)
+    const keyOf = (p) => [...new URLSearchParams(p).keys()][0];
+    const rest = location.search.slice(1).split("&").filter((p) => p && keyOf(p) !== SEARCH_PARAM);
+    const q = state.query.trim();
+    if (q) rest.push(SEARCH_PARAM + "=" + encodeURIComponent(q));
+    const search = rest.length ? "?" + rest.join("&") : "";
+    if (search !== location.search) history.replaceState(history.state, "", location.pathname + search + location.hash);
+  } catch {}
+}
+// 開いたときに ?q= があれば、その言葉で検索した状態から始める(load() より前に呼ぶ)
+function loadSearchFromUrl() {
+  const q = (new URLSearchParams(location.search).get(SEARCH_PARAM) || "").trim();
+  if (!q) return;
+  $("searchInput").value = q;
+  $("searchClose").classList.remove("hidden");
+  state.query = q;
 }
 function updateSearchPlaceholder() {
   const t = "曲名・アイドル名";
@@ -1221,6 +1245,7 @@ function clearSearch(render = true) {
   $("searchClose").classList.add("hidden");
   const was = state.query;
   state.query = "";
+  saveSearchToUrl();
   if (render && was) renderBars();
 }
 $("searchClose").addEventListener("click", () => { clearSearch(); $("searchInput").focus({ preventScroll: true }); });
@@ -1255,6 +1280,7 @@ WIDE.addEventListener("change", () => {
   withView(null, renderKpis);
   renderBars();
 });
+loadSearchFromUrl();
 load();
 </script>
 </body>
