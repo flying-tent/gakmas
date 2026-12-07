@@ -1269,6 +1269,7 @@ function updateSearchButtons() {
 // 検索欄に文字があれば、先にその言葉で検索して ?q= 付きのリンクにする
 async function shareSearch() {
   if ($("searchInput").value !== state.query) applySearch();
+  saveStateToUrl(); // ブラウザに覚えた「MVだけで集計」など、URL にまだ入っていない条件も入れてから共有する
   const q = state.query.trim();
   const url = location.href;
   const data = { title: document.title, text: q ? `学マス楽曲レポートで「${q}」を検索` : "学マス楽曲レポート", url };
