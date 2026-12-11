@@ -19,7 +19,7 @@ a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
 footer{margin-top:24px;font-size:12px;color:var(--mute);text-align:center}
 </style></head>
 <body>
-<a class="back" href="./">‹ 学マスツールへ戻る</a>
+<a class="back" href="./">‹ 戻る</a>
 <p class="meta"><a href="#en">English</a> / <a href="terms.html">利用規約(Terms of Use)</a></p>
 
 <main>
@@ -122,4 +122,25 @@ footer{margin-top:24px;font-size:12px;color:var(--mute);text-align:center}
 </section>
 </main>
 <footer>本サイトは非公式のファンメイドツールです。<br>「学園アイドルマスター」の公式とは一切関係ありません。</footer>
+<script>
+// 「戻る」:同じサイトのページから来たときは、ブラウザの戻るボタンと同じく元のページ(元の表示位置)に戻る。直接開いたときはトップへ
+// 「English」などページ内のリンクは履歴を増やさずにスクロールする(戻るで同じページに戻らないように)
+{
+  const back = document.querySelector(".back");
+  back.addEventListener("click", (e) => {
+    let same = false;
+    try { same = document.referrer !== "" && new URL(document.referrer).origin === location.origin; } catch (_) {}
+    if (same && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+  for (const a of document.querySelectorAll('a[href^="#"]')) {
+    a.addEventListener("click", (e) => {
+      const t = document.querySelector(a.getAttribute("href"));
+      if (!t) return;
+      e.preventDefault();
+      t.scrollIntoView();
+      history.replaceState(history.state, "", a.getAttribute("href"));
+    });
+  }
+}
+</script>
 </body></html>
