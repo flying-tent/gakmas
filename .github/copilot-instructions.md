@@ -7,7 +7,7 @@
 
 ## 構成
 
-- ページ:`index.html`(トップ)・`mv.html`(MV再生回数ダッシュボード。いちばん大きい)・`ikusei.html`・`score-memo.html`・`privacy.html`(アクセス解析について)。どれもビルドなしの1ファイル完結(HTML・CSS・JS を同じファイルに書く)
+- ページ:`index.html`(トップ)・`mv.html`(MV再生回数ダッシュボード。いちばん大きい)・`ikusei.html`・`score-memo.html`・`privacy.html`(プライバシーポリシー)・`terms.html`(利用規約)。どれもビルドなしの1ファイル完結(HTML・CSS・JS を同じファイルに書く)
 - `analytics.js`:GA4 の読み込みと `gaTrack()`。各ページの `<head>` で async なしで読む
 - `scripts/*.mjs`:Actions で動く Node 20 のスクリプト。**外部パッケージは使わない**(`package.json` もない)。`node:` の標準モジュールと `fetch` だけで書く
 - `data/`:Actions が毎時コミットする記録。手で編集しない
@@ -25,6 +25,7 @@
 - アイドルを足すときは `scripts/songs.mjs`(`IDOL_NAMES`・`ROMAJI`)と `mv.html`(`IDOLS`・`ROMAJI`)の両方を直す
 - `mv.html` は常にダークモード(色は `:root`)。画面幅の境目は 900px の1つだけ
 - 計測するイベントを変えたら `privacy.html` と `scripts/setup-ga.mjs` の `CUSTOM_DIMENSIONS` も直す。広告用の機能は使わない
+- `privacy.html`・`terms.html` は YouTube API Services の審査の条件を満たすためのもの。日本語版と英語版(`#en`)の両方を同じ内容に保つ。YouTube 利用規約・Google プライバシーポリシー・Google のセキュリティ設定ページへのリンクと連絡先は消さない
 
 ## 確かめ方
 
