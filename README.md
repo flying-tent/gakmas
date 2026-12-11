@@ -71,7 +71,15 @@ Google アナリティクス 4(GA4)でアクセスを計測し、毎週の数字
 
 - 計測:各ページの `<head>` で `analytics.js` を読む。`analytics.js` の `GA_ID` に測定ID(`G-` から始まる)を入れると計測を始める(空なら何も送らない)。手元(localhost・file:)と `?demo` では送らない。Google シグナルと広告のカスタマイズは切ってある
 - mv.html の操作イベント(`mv.html` の `logEvent`):`open_song`(曲のポップアップ。`song_title`・`from`)・`open_idol`(アイドルのポップアップ。`idol`。「戻る」は数えない)・`open_youtube`(`song_title`・`video_type`)・`change_setting`(`setting` = view / unit / mvOnly、`value`)・`search`(`search_term`)。どのイベントにも、そのときの `period`(today / total)・`unit`・`mv_only`・`layout`(pc / mobile)を付ける
-- 計測していることは `privacy.html`(アクセス解析について)に書き、各ページの下からリンクしている。送る内容を変えたらそちらも直す
+- 計測していることは `privacy.html`(プライバシーポリシー)に書き、各ページの下からリンクしている。送る内容を変えたらそちらも直す
+
+## プライバシーポリシーと利用規約(privacy.html・terms.html)
+
+YouTube API Services の利用条件(Developer Policies III.A)に合わせて、プライバシーポリシーと利用規約を置いています。どちらも日本語のあとに英語版(`#en`)があります。各ページの下と、ポータルサイト(flying-tent.github.io)のフッターからリンクしています。
+
+- 利用規約(`terms.html`):本サイトを使うと YouTube 利用規約(https://www.youtube.com/t/terms)に同意したことになる、と書く
+- プライバシーポリシー(`privacy.html`):YouTube API Services を使っていること、Google プライバシーポリシー(http://www.google.com/policies/privacy)へのリンク、集める情報と使い方・共有先、Cookie と localStorage の保存、データの削除と Google のセキュリティ設定ページ(https://myaccount.google.com/connections?filters=3,4&hl=en)での取り消し、連絡先(X @flying_tent_atl)
+- 計測する内容、端末に保存するもの(localStorage のキーなど)、外から読み込むもの(フォント・サムネイルなど)を変えたら、日本語版と英語版の両方を直す
 - 週次レポート:`.github/workflows/weekly-report.yml`「週次アクセスレポート」が毎週月曜の朝(日本時間9時ごろ)に、前の週(月〜日)の数字をその前の週と比べて集め、Gemini に改善案を書かせて Issue にする。AI に渡すのは集計した数字と、この README の「MV再生回数」の画面の説明だけ。AI が失敗しても数字だけで Issue を作る。手動なら Run workflow(「お試し実行」で Issue を作らずログに出す)
 - 試し方:`node scripts/weekly-report.mjs --dry-run --sample`(ダミーの数字。`GEMINI_API_KEY` があれば AI の案も出る)
 
